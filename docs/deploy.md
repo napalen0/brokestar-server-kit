@@ -11,6 +11,18 @@ To check the configuration and start the scripts once without opening the game p
 Start the server with `start.cmd` or `./start.sh`. For Docker Compose, see the package README.
 In the console, `resources` lists loaded scripts and `perf` shows server load.
 
+## Upgrading to 0.1.3
+
+The server uses network protocol 20. Updating the launcher on a player's PC does not update the server.
+
+1. Stop the server and back up your configuration, resources and data, including the ban list.
+2. Extract the [release](https://github.com/napalen0/brokestar-server-kit/releases/latest) for your OS into a separate directory. For a native installation, replace only the server executable in the existing installation. For systemd, use the installed path shown below.
+3. Run the configuration check above with your existing configuration, then restart the server. Ask players to update through Brokestar Launcher before connecting.
+
+No new settings are required. The server reserves a seat while a player enters, but only hands over vehicle control once the driver is seated. For player-created vehicles, `owner_only_driving = on` reserves the driver's seat for the creator while allowing passengers. This option defaults to `off`.
+
+The updated client uses the host's `voice_radius` for proximity chat. Set it in metres (default `50`, maximum `1000`), or set `voice_radius = 0` to disable voice.
+
 ## Linux: run at boot with systemd
 
 Run these commands as root from the extracted Linux package after configuring the server.
