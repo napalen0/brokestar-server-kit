@@ -1,0 +1,6 @@
+/server.cfg
+*.env
+*.key
+*.sqlite*
+/data/
+/logs/

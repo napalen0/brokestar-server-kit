@@ -1,0 +1,4 @@
+name = "welcome"
+version = "1.0"
+description = "Greets players and answers /online"
+server = ["server/main.lua"]

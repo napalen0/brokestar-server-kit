@@ -1,0 +1,35 @@
+# One instance per /etc/brokestar/<name>.cfg. See docs/deploy.md.
+[Unit]
+Description=Brokestar community server %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=brokestar
+Group=brokestar
+StateDirectory=brokestar/%i
+WorkingDirectory=/var/lib/brokestar/%i
+ExecStart=/usr/local/bin/brokestar-server --config /etc/brokestar/%i.cfg --resources-dir /usr/local/share/brokestar/resources
+StandardInput=null
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/brokestar
+
+[Install]
+WantedBy=multi-user.target

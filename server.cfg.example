@@ -1,0 +1,49 @@
+# Brokestar community server settings. Set server_key before the first start.
+# The full list: brokestar-server --help, and docs/ beside this file.
+
+name = My Brokestar Server
+gamemode = Freeroam
+description = Community server
+motd = Welcome!
+port = 7788
+max_players = 64
+# Lower tick rates save CPU and bandwidth.
+tick_hz = 60
+
+# Register this server at https://redsuns.ru/dev/ and paste its key here before starting.
+server_key =
+# To list the server, also set the directory address supplied by the network operator.
+# master = HOST:7789
+
+# Only this build of the game may join (the launcher's build; brokestar-agent hash --file <exe>). any: every build.
+game_hash = any
+
+time = 12:00
+freeze_time = on
+weather = SUNNY
+population = off
+vehicles = on
+damage = off
+# With combat and damage on, set pvp_damage to off to show shots and block player-to-player hit reports.
+# pvp_damage = on
+fly = off
+player_blips = on
+money = 5000
+
+# Your game mode: folders under resources/ (Lua 5.4, docs/scripting.md).
+resources = welcome
+
+# Admins: a player types /admin <password> in the chat. Give roles from your scripts for anything finer.
+# admin_password =
+
+# The guard; defaults shown. Raise connects_per_ip for many players behind one address (a LAN party).
+anticheat = on
+udp_same_ip = on
+pending_per_ip = 8
+connects_per_ip = 2
+tcp_msgs_per_sec = 120
+udp_msgs_per_sec = 240
+send_threads = 0
+bans_file = bans.txt
+# discord_webhook = https://discord.com/api/webhooks/...
+verbose = on
