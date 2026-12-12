@@ -11,10 +11,10 @@ Run a community server on Windows or Linux x64 and build a game mode with Lua 5.
 3. Choose a name and set the port. Allow TCP and UDP on that port (default: 7788).
 4. Run `start.cmd` on Windows or `./start.sh` on Linux. Connect by address in [Brokestar Launcher](https://github.com/napalen0/brokestar-launcher/releases/latest).
 
-The [welcome resource](resources/welcome/server/main.lua) greets players and implements `/online`. Create additional resources in your server's `resources/` folder and enable them in `server.cfg`.
+The [welcome resource](resources/welcome/server/main.lua) greets each player and answers `/online` in their launcher language. Server 0.1.2 adds [player.lang](docs/scripting.md#player-language-server-012) to Lua. Create additional resources in your server's `resources/` folder and enable them in `server.cfg`.
 
 ## Быстрый старт
 
 Скачайте архив для своей ОС из раздела [Releases](https://github.com/napalen0/brokestar-server-kit/releases/latest). Получите ключ в [Keymaster](https://redsuns.ru/dev/), укажите его в локальном `server.cfg` и запустите `start.cmd` или `./start.sh`. Для подключения используйте адрес сервера и порт в лаунчере.
 
-Пример `welcome` приветствует игроков и добавляет команду `/online`. Свой режим можно написать на Lua. [Инструкция по запуску](https://redsuns.ru/brokestar/wiki/hosting/) · [Справочник разработчика](https://redsuns.ru/brokestar/wiki/api/).
+Пример `welcome` приветствует игроков и отвечает на `/online` на языке их лаунчера. С версии 0.1.2 язык доступен в Lua через [player.lang](docs/scripting.md#player-language-server-012). Свой режим можно написать на Lua. [Инструкция по запуску](https://redsuns.ru/brokestar/wiki/hosting/) · [Справочник разработчика](https://redsuns.ru/brokestar/wiki/api/).

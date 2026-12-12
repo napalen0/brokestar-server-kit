@@ -63,9 +63,30 @@ The server's events:
 | `chat` | `player`, `text` (a line said to the others; commands and muted players' lines are not) |
 | `console` | `line` (a console line the core does not know) |
 
-A `player` is a table: `id`, `name`, `account` (nil for guests), `x`, `y`, `z`, `heading`, `dimension`, `money`,
+A `player` is a table: `id`, `name`, `lang`, `account` (nil for guests), `x`, `y`, `z`, `heading`, `dimension`, `money`,
 `vehicle` (the server vehicle's id, 0 none), `seat` (-1 the driver), `health` (nil when damage is off), `role`
 (`player`, `moderator`, `admin`). It is a copy, ten times a second.
+
+### Player language (server 0.1.2+)
+
+`player.lang` is available from `playerJoin` onward, including commands, `players.get(id)` and
+`players.all()`. It reflects the player’s launcher language when connecting. This is independent
+of the server list’s `language` setting. Use it for display only.
+
+The codes are `en`, `ru`, `de`, `fr`, `es`, `pt`, `it`, `pl`, `uk`, `tr`, `nl`, `ja`, `ko`,
+`zh` (Simplified Chinese), `zh-TW` (Traditional Chinese), `ar`, `hi`. Regional variants such
+as `es-MX` and `pt-BR` map to `es` and `pt`. Unknown languages map to `en`; older servers
+omit the field. The field is additive: existing resources and clients work without changes.
+
+Use `players.tell` once per recipient for a localized announcement. `chat.broadcast` sends
+the same text to everyone. The bundled `welcome` resource includes all 17 translations.
+
+```lua
+local notice = { en = "Race starts in 60 seconds", ru = "Старт через 60 секунд" }
+for _, p in ipairs(players.all()) do
+  players.tell(p.id, notice[p.lang] or notice.en)
+end
+```
 
 ### Commands
 
@@ -167,15 +188,17 @@ times a second at most) or use the player blips the core already moves.
 ## Example
 
 ```lua
--- resources/welcome/server/main.lua
+-- Minimal example; see resources/welcome/server/main.lua for all languages.
+local welcome = { en = "Welcome, %s!", ru = "Добро пожаловать, %s!" }
+local online = { en = "%d online: %s", ru = "В сети (%d): %s" }
 events.on("playerJoin", function(p)
-  players.tell(p.id, "Welcome, " .. p.name .. "! Type /online to see who's here.")
+  players.tell(p.id, (welcome[p.lang] or welcome.en):format(p.name))
 end)
 
 commands.add("online", function(p)
   local names = {}
   for _, q in ipairs(players.all()) do names[#names + 1] = q.name end
-  players.tell(p.id, #names .. " online: " .. table.concat(names, ", "))
+  players.tell(p.id, (online[p.lang] or online.en):format(#names, table.concat(names, ", ")))
 end)
 ```
 
