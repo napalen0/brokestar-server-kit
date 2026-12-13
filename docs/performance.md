@@ -1,49 +1,30 @@
 # Server performance
 
-## Measured 2026-12-10
+Use `perf` in the server console to measure load since the last call. Run it once to start a new interval and again after a representative session. Compare similar player counts and locations: 50 players at one intersection generate more traffic than 50 players spread across the map.
 
-`brokestar-server` (diag build) on the development PC (Windows 11, 20 threads), bots from `brokestar-agent bot`
-on the same PC over loopback, every bot driving in circles **in one place** (each sees all the others: the
-worst case for the interest management), 60 ticks a second, two Lua resources running.
+| Metric | What to look for |
+| --- | --- |
+| Ticks per second | Compare the measured rate with `tick_hz` in `server.cfg`. A 60 Hz target leaves about 16.7 ms per tick. |
+| Longest tick and late ticks | Occasional spikes can interrupt movement even when the average rate looks healthy. |
+| Time under lock | How long other operations wait for shared game state during a tick. |
+| Send time | Use elapsed time to assess the tick budget. Work on different threads can overlap. |
+| Datagrams and outbound Mbit/s | Compare with your host's upload capacity. Allow room for other services and peak traffic. |
 
-| players | ticks/s | under the state's lock, per tick | sending, per tick (wall) | server CPU | memory | out |
-|---|---|---|---|---|---|---|
-| 50 | 60 | — | — | 0.26 core | 40 MB (old outbox) | — |
-| 150 | 59.3 | 0.15 ms | 6.3 ms | 1.3 cores | 117 MB (old outbox) | 128 Mbit/s |
+## Reference measurements
+
+These results come from a local test on 10 December 2026. A Windows 11 PC with 20 hardware threads ran the diagnostic server build, two Lua resources and all simulated clients. The clients drove in circles in the same area over loopback. The target was 60 ticks per second.
+
+| Players | Ticks/s | Time under lock per tick | Send time per tick | CPU usage | Memory | Outbound |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 60 | — | — | 0.26 cores | 40 MB | — |
+| 150 | 59.3 | 0.15 ms | 6.3 ms | 1.3 cores | 117 MB | 128 Mbit/s |
 | 245 | 58.6 | 0.20 ms | 9.4 ms | 1.9 cores | 43 MB | 243 Mbit/s |
 | 280 | 58.5 | 0.25 ms | 10.1 ms | 2.1 cores | 50 MB | 294 Mbit/s |
 
-About 1 Mbit/s down per player at 60 Hz with everybody near; far players cost far less (8 nearest at 60 Hz, the
-next 16 at 15 Hz, the rest within 350 m at 5 Hz, everybody else once a second).
+The 50- and 150-player runs used an earlier message queue that allocated more memory per player. Loopback timings include work done on the same machine for the receiving clients. These figures are reference points for sizing a test, not guaranteed server capacity.
 
-Most of the CPU is handing datagrams to the socket: on Windows loopback a `send_to` costs ~30 µs here because the
-delivery to the receiving bot is charged to the sender; to a real network card it is a few µs. The same tick work in
-a hot loop is ~2.5× cheaper than paced at 60 Hz on this desktop (cold caches, the clock lowered between ticks), so a
-server CPU kept at its clock does better than the table.
+## Planning bandwidth
 
-## What changed that night
+The busiest runs used roughly 1 Mbit/s of outbound bandwidth per nearby player. The server sends more frequent updates for nearby active vehicles and fewer updates for distant players. A 60 Hz server can send up to 60 vehicle updates or 20 player updates per second for a given entity. Actual rates depend on distance and activity.
 
-- The tick takes what it needs under the lock (0.1–0.3 ms) and selects, encodes and sends **without** it, on up to
-  4 threads from 48 players on (`send_threads`). Before, all of it was under the lock: ~13 ms of a 16.7 ms tick at
-  150 players, with the UDP thread (the players' states) waiting on it.
-- `select` (who sees whom, at what rate) hashes the server's ids with a multiplicative hash instead of SipHash:
-  1.9 → 1.0 ms per tick at 150 (hot).
-- A vehicle's look (plate, parts) was checked against each player with a scan; now a binary search.
-- A player's outbox was `sync_channel(4024)`, which allocates its whole buffer at once: ~0.6 MB a player with
-  nothing queued (188 MB at 250). It is now an unbounded channel with a count: 43 MB at 245.
-- Hellos in progress at once: 64 → 256 (250 bots at once lost 5 at 64). One address still holds at most
-  `pending_per_ip` of them.
-
-## Console
-
-`perf` prints the tick's time since the last `perf`: ticks per second, time under the lock, sending (wall and the
-threads' time split into making datagrams and the sockets), the longest tick, late ticks, datagrams and Mbit/s out.
-
-## Next, when needed
-
-- One datagram per player per tick carrying both the players' and the vehicles' snapshots (now two): halves the
-  sends. A protocol change (every client updates), so not done without a release.
-- Two threads per player (reader, writer): 560 threads at 280 players. Fine at these sizes; an event loop
-  (epoll / IOCP) for the TCP side would take it to one thread per core.
-- `select` still builds a map per viewer; a per-tick layout of groups shared by all viewers would make it a pass
-  over distances.
+If late ticks persist, compare a quiet session with a busy one, check CPU and upload headroom, then test a lower `tick_hz` after a restart. Lower rates reduce update frequency for everyone. Recheck `perf` under the same conditions before increasing the slot limit.

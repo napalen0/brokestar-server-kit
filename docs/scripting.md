@@ -82,7 +82,7 @@ Use `players.tell` once per recipient for a localized announcement. `chat.broadc
 the same text to everyone. The bundled `welcome` resource includes all 17 translations.
 
 ```lua
-local notice = { en = "Race starts in 60 seconds", ru = "Старт через 60 секунд" }
+local notice = { en = "Race starts in 60 seconds", es = "La carrera empieza en 60 segundos" }
 for _, p in ipairs(players.all()) do
   players.tell(p.id, notice[p.lang] or notice.en)
 end
@@ -189,8 +189,8 @@ times a second at most) or use the player blips the core already moves.
 
 ```lua
 -- Minimal example; see resources/welcome/server/main.lua for all languages.
-local welcome = { en = "Welcome, %s!", ru = "Добро пожаловать, %s!" }
-local online = { en = "%d online: %s", ru = "В сети (%d): %s" }
+local welcome = { en = "Welcome, %s!", es = "¡Bienvenido, %s!" }
+local online = { en = "%d online: %s", es = "En línea (%d): %s" }
 events.on("playerJoin", function(p)
   players.tell(p.id, (welcome[p.lang] or welcome.en):format(p.name))
 end)
@@ -207,4 +207,4 @@ end)
 - 3D labels and arbitrary HTML pages are not exposed as a community resource API yet. Server vehicles, spherical
   zones, and per-resource persistent storage are available in the server Lua runtime. Client HUD calls remain the
   native overlay API described in the [client reference](https://redsuns.ru/brokestar/wiki/api/client/).
-- Restarting one resource from the console without restarting the server.
+- To reload a resource, restart the server. Individual resources cannot be restarted from the console.

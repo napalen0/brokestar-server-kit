@@ -1,24 +1,31 @@
 # Brokestar Server Kit
 
-Run a community server on Windows or Linux x64 and build a game mode with Lua 5.4. The server does not require game files or a graphics card.
+Host a Brokestar multiplayer server on Windows or Linux x64 and build your own game mode in Lua 5.4. The host needs neither a graphics card nor game files.
 
-**[Download for Windows or Linux](https://github.com/napalen0/brokestar-server-kit/releases/latest)** · [Keymaster](https://redsuns.ru/dev/) · [Hosting guide](https://redsuns.ru/brokestar/wiki/hosting/) · [Lua API](docs/scripting.md)
-
-**Server 0.1.3 · Protocol 20.** The server reserves seats during entry and releases stale reservations. Players should also update through Brokestar Launcher to receive seat corrections and use the server's voice range. [Upgrade an existing server](docs/deploy.md#upgrading-to-013).
+**[Download the server](https://github.com/napalen0/brokestar-server-kit/releases/latest)** · [Keymaster](https://redsuns.ru/dev/) · [Hosting guide](https://redsuns.ru/brokestar/wiki/hosting/) · [Lua API](docs/scripting.md)
 
 ## Start a server
 
-1. Download the ZIP for Windows or the tar.gz for Linux from **Releases** and extract it to a new directory. GitHub's automatic source archives contain documentation and examples only.
-2. Sign in to Keymaster with Discord, register a server, and set `server_key` in your local `server.cfg`. Keep this credential private.
-3. Choose a name and set the port. Allow TCP and UDP on that port (default: 7788).
-4. Run `start.cmd` on Windows or `./start.sh` on Linux. Connect by address in [Brokestar Launcher](https://github.com/napalen0/brokestar-launcher/releases/latest).
+1. Download the Windows `.zip` or Linux `.tar.gz` release asset and extract it to a new directory. GitHub's automatic source archives contain the documentation and examples only.
+2. Register your server in [Keymaster](https://redsuns.ru/dev/). Edit the extracted `server.cfg`: set `name`, paste the issued key into `server_key`, and keep that file private. The [example configuration](server.cfg.example) shows the available settings.
+3. Allow inbound TCP and UDP on the game port (default `7788`) and outbound HTTPS to Keymaster. If hosting from home, forward both protocols to the host.
+4. Start the server using the commands below. In [Brokestar Launcher](https://github.com/napalen0/brokestar-launcher/releases/latest), use **Direct connect** with `host:port`, for example `127.0.0.1:7788` on the same PC.
 
-The [welcome resource](resources/welcome/server/main.lua) greets each player and answers `/online` in their launcher language. Server 0.1.2 adds [player.lang](docs/scripting.md#player-language-server-012) to Lua. Create additional resources in your server's `resources/` folder and enable them in `server.cfg`.
+| Platform | Check configuration and scripts | Start |
+| --- | --- | --- |
+| Windows (PowerShell) | `.\brokestar-server.exe --config server.cfg --check` | `.\start.cmd` |
+| Linux | `./brokestar-server --config server.cfg --check` | `./start.sh` |
 
-## Быстрый старт
+The configuration check does not contact Keymaster. The server validates the key at startup. In the console, use `resources` to see which scripts loaded and `perf` to [check server load](docs/performance.md).
 
-**Сервер 0.1.3 · Протокол 20.** Сервер закрепляет место за игроком на время посадки и освобождает его при потере связи. Чтобы клиент обрабатывал отказ в посадке и учитывал радиус голосового чата, игрокам нужно обновиться через Brokestar Launcher.
+## Create a game mode
 
-Скачайте архив для своей ОС из раздела [Releases](https://github.com/napalen0/brokestar-server-kit/releases/latest). Получите ключ в [Keymaster](https://redsuns.ru/dev/), укажите его в локальном `server.cfg` и запустите `start.cmd` или `./start.sh`. Для подключения используйте адрес сервера и порт в лаунчере.
+Start with the [welcome resource](resources/welcome/server/main.lua). It greets players and answers `/online` in the language selected in their launcher. See [player.lang](docs/scripting.md#player-language-server-012) for the language codes and a fallback example.
 
-Пример `welcome` приветствует игроков и отвечает на `/online` на языке их лаунчера. С версии 0.1.2 язык доступен в Lua через [player.lang](docs/scripting.md#player-language-server-012). Свой режим можно написать на Lua. [Инструкция по запуску](https://redsuns.ru/brokestar/wiki/hosting/) · [Справочник разработчика](https://redsuns.ru/brokestar/wiki/api/).
+Create a directory under `resources/`, add a [resource manifest](resources/welcome/resource.toml) and a Lua script, then list your resource in `server.cfg`. Restart the server to load it. The [developer guide](https://redsuns.ru/brokestar/wiki/api/) covers events, shared state and map blips.
+
+## Updates
+
+The launcher updates players' clients. Server administrators install the [server release](https://github.com/napalen0/brokestar-server-kit/releases/latest) separately. Back up your configuration, resources and data before replacing the executable. See the [upgrade and systemd guide](docs/deploy.md).
+
+Server 0.1.3 uses protocol 20. It reserves seats while players enter a vehicle and releases stale reservations. Updated clients handle seat conflicts and follow the server's `voice_radius` setting.
