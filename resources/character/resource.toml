@@ -1,0 +1,4 @@
+name = "character"
+version = "2.0"
+description = "First-join character studio, saved appearance and driver numbers"
+server = ["server/main.lua"]

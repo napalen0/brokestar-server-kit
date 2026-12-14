@@ -1,6 +1,6 @@
 # Brokestar Server Kit
 
-Host a Brokestar multiplayer server on Windows or Linux x64 and build your own game mode in Lua 5.4. The host needs neither a graphics card nor game files.
+Host a Brokestar multiplayer server on Windows or Linux x64. Write game modes in Lua 5.4, JavaScript (QuickJS) or WebAssembly. The host needs neither a graphics card nor game files.
 
 **[Download the server](https://github.com/napalen0/brokestar-server-kit/releases/latest)** · [Keymaster](https://redsuns.ru/dev/) · [Hosting guide](https://redsuns.ru/brokestar/wiki/hosting/) · [Lua API](docs/scripting.md)
 
@@ -28,4 +28,6 @@ Create a directory under `resources/`, add a [resource manifest](resources/welco
 
 The launcher updates players' clients. Server administrators install the [server release](https://github.com/napalen0/brokestar-server-kit/releases/latest) separately. Back up your configuration, resources and data before replacing the executable. See the [upgrade and systemd guide](docs/deploy.md).
 
-Server 0.1.3 uses protocol 20. It reserves seats while players enter a vehicle and releases stale reservations. Updated clients handle seat conflicts and follow the server's `voice_radius` setting.
+Server 0.1.4 uses protocol 21. Use [Launcher 1.7.5](https://github.com/napalen0/brokestar-launcher/releases/tag/v1.7.5) and keep the server identity and resource database when upgrading. The supplied configuration enables a 30-second [knockdown after any death](docs/sdk21/lives.md) and returns players to the nearest clinic.
+
+The [resource SDK](docs/sdk21/README.md) includes HTML panels and SQLite or PostgreSQL storage. To add the [character editor](resources/character/README.md), copy its directory and append `character` to the resources list. Community players use `/character` without a shop purchase.

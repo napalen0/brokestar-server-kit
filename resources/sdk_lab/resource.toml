@@ -1,0 +1,4 @@
+name = "sdk_lab"
+version = "1.0"
+description = "Server-only SDK check: JavaScript, WebAssembly and persistent storage"
+server = ["server/check.js", "server/check.wasm"]

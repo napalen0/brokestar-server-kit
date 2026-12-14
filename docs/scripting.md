@@ -1,6 +1,6 @@
 # Server scripting (Lua 5.4)
 
-A Brokestar server runs **resources**: folders under `resources/`, each with a `resource.toml` and Lua 5.4 scripts.
+A Brokestar server runs **resources**: folders under `resources/`, each with a `resource.toml`. This page covers Lua 5.4. See the [Server Kit SDK](sdk21/README.md) for JavaScript, WebAssembly, storage and client panels.
 The core (sync, accounts, anticheat, moderation) stays in Rust; what a server *plays* is its resources.
 
 ```
@@ -60,12 +60,16 @@ The server's events:
 | `resourceStop` | — |
 | `playerJoin` | `player` |
 | `playerLeave` | `player`, `reason` |
+| `playerDeath` | `player`, `killer` (player table or nil) |
+| `playerRespawn` | `player` (new living sample following a death) |
+| `zoneEnter`, `zoneExit` | `zoneId`, `playerId` (numeric IDs) |
 | `chat` | `player`, `text` (a line said to the others; commands and muted players' lines are not) |
 | `console` | `line` (a console line the core does not know) |
 
 A `player` is a table: `id`, `name`, `lang`, `account` (nil for guests), `x`, `y`, `z`, `heading`, `dimension`, `money`,
 `vehicle` (the server vehicle's id, 0 none), `seat` (-1 the driver), `health` (nil when damage is off), `role`
-(`player`, `moderator`, `admin`). It is a copy, ten times a second.
+(`player`, `moderator`, `admin`), `identifier` (when available), `ping` and `model` (when overridden).
+The server refreshes snapshots ten times a second. Before the first snapshot only `id`, `name` and `lang` are available in event arguments.
 
 ### Player language (server 0.1.2+)
 
@@ -107,6 +111,8 @@ commands (`/help`, moderation, admin) come first; a resource cannot take their n
 |---|---|
 | `players.all()` | every player (a list of `player` tables) |
 | `players.get(id)` | one, or nil |
+| `players.allowed(id, object)` | checks the player's access rule; false without a snapshot |
+| `players.set_model(id, model)` | model name or numeric key; use 0 for the server default |
 | `players.tell(id, text)` | a chat line to one player |
 | `players.kick(id, reason)` | |
 | `players.teleport(id, x, y, z, heading)` | |
@@ -122,6 +128,22 @@ commands (`/help`, moderation, admin) come first; a resource cannot take their n
 | `log(...)`, `print(...)` | a line in the server's log, `[resource] ...` |
 
 Chat text is cleaned as players' chat is (length, control characters).
+
+#### Player lives
+
+With `damage = on`, even when `combat = off`, listen for `playerDeath(player, killer)` and
+`playerRespawn(player)` on the server. An unconfirmed attacker or an environmental death gives
+a nil killer. A nil killer does not identify drowning. Use the death event for life transitions,
+not the ragdoll flag or a locally visible knockout. Respawn confirms a later live health sample.
+
+The two events can share a player snapshot. Rely on the event type, not a second health check.
+Set `death_knockdown = on` for a timed wait after **any** death, or `off` for no countdown.
+To return players to a clinic after 30 seconds, set `respawn_at_spawn = on`, `respawn_delay_ms = 30000` and
+one or more [respawn points](sdk21/lives.md) in `server.cfg`. The server chooses the nearest point
+when it accepts zero health. The client preloads the scene and displays a countdown. A teleport
+is sent about 500 ms before the deadline. Early health reports cannot shorten the countdown.
+For an in-place return, set `respawn_at_spawn = off` with either timer mode. These are server
+configuration options, independent of PvP damage, not runtime `world.set_rules` fields.
 
 #### World rules
 
@@ -202,9 +224,28 @@ commands.add("online", function(p)
 end)
 ```
 
+## Client events, shared state and storage
+
+Use `events.on_client(name, function(player, ...) ... end)` to receive client messages. The server supplies the sender. Check permissions, input ranges and current server state before making a change. Use `events.emit_client(id, name, ...)` to reply or pass nil as the ID to broadcast.
+
+Use `bags.set_global(key, value)`, `bags.set_player(id, key, value)` and `bags.set_vehicle(id, key, value)` for replicated state. Read it with `bags.global(key)`, `bags.player(id, key)` or `bags.vehicle(id, key)`. Use resource-specific key names. Never put secrets in replicated state.
+
+Keep private, persistent values in `storage.set(key, string)`; read with `storage.get(key)` and remove with `storage.delete(key)`. Use `storage.number(key)` for a stable per-resource number. See [storage limits and database setup](sdk21/README.md#resource-storage) and the [character example](../resources/character/README.md).
+
+## Vehicles and zones
+
+Use `vehicles.create{model=..., x=..., y=..., z=..., heading=0, dimension=0}` to reserve a vehicle ID. `vehicles.get(id)` and `vehicles.all()` return snapshots. Use `vehicles.destroy(id)` to request removal of a vehicle created by your resource.
+
+Each resource can define up to 256 active spheres. Membership uses the exact dimension and an inclusive radius. `zones.players(zoneId)` returns a list of player IDs, or nil if missing. Call `zones.remove(zoneId)` when done.
+
+```lua
+local stop = zones.sphere{x=10, y=20, z=3, radius=5, dimension=0}
+events.on("zoneEnter", function(zone, id)
+    if zone == stop then players.tell(id, "You reached the stop.") end
+end)
+```
+
 ## Current limits
 
-- 3D labels and arbitrary HTML pages are not exposed as a community resource API yet. Server vehicles, spherical
-  zones, and per-resource persistent storage are available in the server Lua runtime. Client HUD calls remain the
-  native overlay API described in the [client reference](https://redsuns.ru/brokestar/wiki/api/client/).
+- For an interactive page, bundle an [HTML panel](sdk21/panels.md) with client Lua. External sites and arbitrary file paths are not supported. See the [client reference](https://redsuns.ru/brokestar/wiki/api/client/) for native HUD calls.
 - To reload a resource, restart the server. Individual resources cannot be restarted from the console.
