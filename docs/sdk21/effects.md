@@ -8,7 +8,7 @@ With combat enabled, the originating client samples a supported in-game effect a
 
 The observer plays the samples about 100 ms behind server time. It interpolates between nearby points and stops the trail at gaps instead of predicting where it went. A detected burst can produce a brief flash at the last known point. Losing the path without a burst ends the trail silently.
 
-- The overlay shows at most 12 effects at once. It hides during menus and character creation. Changing dimensions or disconnecting clears old tracks.
+- The overlay shows at most 12 effects at once. It hides during menus. Changing dimensions or disconnecting clears old tracks.
 - Visibility depends on the game build, screen projection and available line-of-sight checks. Missing samples can leave gaps. This is not a shared physics simulation.
 - Playback creates no game entities, physical explosions, damage or rewards. The flight messages are internal to the runtime. Do not send them from a resource or replay them as game objects.
 
@@ -24,11 +24,11 @@ events.on_server("brokestar:hitConfirmed", function(sequence, target, amount, re
 end)
 ```
 
-`sequence` identifies the report. `target` is a player session ID, not a persistent character number. `amount` is the server-assessed damage in percentage points; `remaining` is health after applying the damage, floored at zero. Use the event for private UI feedback only. Keep scoring and reward decisions on the server.
+`sequence` identifies the report. `target` is a player session ID, not a persistent player ID. `amount` is the server-assessed damage in percentage points; `remaining` is health after applying the damage, floored at zero. Use the event for private UI feedback only. Keep scoring and reward decisions on the server.
 
 ## Two-client check
 
-1. Enable the [Pitwall sample](panels.md) and connect two matching clients to the same dimension. Avoid adding the Lua example above a second time.
+1. Enable damage, combat and PvP damage on a test server. Add the Lua handler above to one client resource. Connect two matching clients in the same dimension.
 2. Compare an observer's visual effect with the reporting player's private feedback. A purely visual event should not change health or trigger a receipt.
-3. Use F7 to disable Pitwall feedback. The notification should disappear without changing health processing or the observer's effects.
+3. Remove the handler, restart and reconnect. The notification should disappear without changing health processing or the observer's effects.
 4. Change the observer's dimension. Previous trails should clear, with no replay when returning. Repeat with a short network interruption and check for gaps rather than a persistent trail.

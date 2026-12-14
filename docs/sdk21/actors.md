@@ -23,13 +23,10 @@ controls whether combat is enabled; animations are not proof of damage.
 
 ## Character changes
 
-The optional [character resource](../../resources/character/README.md) publishes a
-confirmed appearance to observers. Do not issue your own movement tasks for
-the preview or freeze the new player body on a timer. The client waits for the
-new body and its actual model before returning control, then rebinds locomotion.
-For a custom server, process the ready event and treat the outfit as an opaque
-number or string. A new string can include two optional proportions after the
-five body fields. Legacy profiles still load.
+Use the [appearance API](appearance.md) from your own server resource. Apply
+one validated choice and let the client load the model. The client rebinds
+locomotion when the new body is ready. Test changes while stationary and check
+that a nearby observer and a later joiner see the same saved appearance.
 
 Damage receipts belong to a continuous life in a mutually visible world. A
 server teleport, a dimension change or leaving spectator mode starts a new

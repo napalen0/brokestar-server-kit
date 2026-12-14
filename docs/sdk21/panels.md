@@ -1,32 +1,39 @@
 # Community HTML panels · protocol 21
 
-Add "pitwall" to the comma-separated resources in server.cfg and restart your server.
-Press F7 while playing. Choose Enable or Disable. The choice controls the private hit feedback message for this session. Escape closes without changing it.
+This optional example lets a player choose local display units with F7. It does not change the game's settings. Create the following files under `resources/units/` on your server.
 
-A server can send an HTML file alongside its client scripts:
+`resource.toml`:
 
 ~~~toml
-name = "pitwall"
+name = "units"
 client = ["client/main.lua"]
 client_files = ["ui/index.html"]
 ~~~
 
-Client Lua:
+`client/main.lua`:
 ~~~lua
+local unit = "km/h"
 keys.bind("F7", function() ui.open("ui/index.html") end)
 events.on("ui:result", function(value)
-    if value == "on" then notify("Enabled") end
-end)
-events.on_server("brokestar:hitConfirmed", function(sequence, target, amount, remaining)
-    notify(("#%d: -%d HP, %d%% remaining"):format(target, amount, remaining))
+    if value ~= "km/h" and value ~= "mph" then return end
+    unit = value
+    notify("Display units: " .. unit)
 end)
 ~~~
 
-HTML:
+`ui/index.html`:
 ~~~html
-<button onclick="Brokestar.close('on')">Enable</button>
+<!doctype html>
+<meta charset="utf-8">
+<title>Display units</title>
+<h1>Display units</h1>
+<button onclick="Brokestar.close('km/h')">km/h</button>
+<button onclick="Brokestar.close('mph')">mph</button>
+<button onclick="Brokestar.close()">Cancel</button>
 ~~~
+
+Append `units` to `resources` in `server.cfg`, run `brokestar-server --config server.cfg --check`, then restart and reconnect. Press F7 and choose a unit: only your client should show the notification. Cancel leaves the previous choice intact. Use the local variable in your HUD code; the selection resets on reconnect.
 
 The agent checks each file against the manifest hash before starting the resource. Use one self-contained UTF-8 HTML document (128 KiB maximum). Embed styles, scripts and data images. Resource pages have no external network requests, host objects, account API, file access or shared account profile. The launcher hosts one sandboxed panel at a time. Avoid opening a panel during game loading, chat or another menu. A key press is the recommended trigger. Results are strings up to 1024 UTF-16 code units delivered to the requesting resource. Validate each result before use and authorize any changes on the server. A result is never proof of a purchase or identity.
 
-Character creation is independent. See [Character studio](../../resources/character/README.md). To turn it off on your own server, remove character from the resources list.
+For a server-approved choice that other players can see, follow the [appearance guide](appearance.md).

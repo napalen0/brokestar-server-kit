@@ -69,7 +69,7 @@ The server's events:
 A `player` is a table: `id`, `name`, `lang`, `account` (nil for guests), `x`, `y`, `z`, `heading`, `dimension`, `money`,
 `vehicle` (the server vehicle's id, 0 none), `seat` (-1 the driver), `health` (nil when damage is off), `role`
 (`player`, `moderator`, `admin`), `identifier` (when available), `ping` and `model` (when overridden).
-The server refreshes snapshots ten times a second. Before the first snapshot only `id`, `name` and `lang` are available in event arguments.
+The server refreshes snapshots ten times a second. Before the first snapshot only `id`, `name` and `lang` are available in event arguments. Wait for `player.in_world` before applying an appearance.
 
 ### Player language (server 0.1.2+)
 
@@ -112,6 +112,9 @@ commands (`/help`, moderation, admin) come first; a resource cannot take their n
 | `players.all()` | every player (a list of `player` tables) |
 | `players.get(id)` | one, or nil |
 | `players.allowed(id, object)` | checks the player's access rule; false without a snapshot |
+| `players.set_appearance(id, model, outfit)` | apply a validated appearance; `(id, 0, 0)` resets it |
+| `players.get_appearance(id)` | current `{model, outfit}` or nil |
+| `players.appearance_limits(model)` | 13 slot maxima or nil; see [appearance](sdk21/appearance.md) |
 | `players.set_model(id, model)` | model name or numeric key; use 0 for the server default |
 | `players.tell(id, text)` | a chat line to one player |
 | `players.kick(id, reason)` | |
@@ -138,7 +141,8 @@ not the ragdoll flag or a locally visible knockout. Respawn confirms a later liv
 
 The two events can share a player snapshot. Rely on the event type, not a second health check.
 Set `death_knockdown = on` for a timed wait after **any** death, or `off` for no countdown.
-To return players to a clinic after 30 seconds, set `respawn_at_spawn = on`, `respawn_delay_ms = 30000` and
+To enable a five-second wait and return to your own spawn points, set
+`death_knockdown = on`, `respawn_at_spawn = on`, `respawn_delay_ms = 5000` and
 one or more [respawn points](sdk21/lives.md) in `server.cfg`. The server chooses the nearest point
 when it accepts zero health. The client preloads the scene and displays a countdown. A teleport
 is sent about 500 ms before the deadline. Early health reports cannot shorten the countdown.
@@ -230,7 +234,7 @@ Use `events.on_client(name, function(player, ...) ... end)` to receive client me
 
 Use `bags.set_global(key, value)`, `bags.set_player(id, key, value)` and `bags.set_vehicle(id, key, value)` for replicated state. Read it with `bags.global(key)`, `bags.player(id, key)` or `bags.vehicle(id, key)`. Use resource-specific key names. Never put secrets in replicated state.
 
-Keep private, persistent values in `storage.set(key, string)`; read with `storage.get(key)` and remove with `storage.delete(key)`. Use `storage.number(key)` for a stable per-resource number. See [storage limits and database setup](sdk21/README.md#resource-storage) and the [character example](../resources/character/README.md).
+Keep private, persistent values in `storage.set(key, string)`; read with `storage.get(key)` and remove with `storage.delete(key)`. Use `storage.number(key)` for a stable per-resource number. See [storage limits and database setup](sdk21/README.md#resource-storage) and the [custom appearance example](sdk21/appearance.md).
 
 ## Vehicles and zones
 

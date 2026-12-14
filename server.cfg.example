@@ -23,13 +23,11 @@ freeze_time = on
 weather = SUNNY
 population = off
 vehicles = on
-# Death and respawn: docs/sdk21/lives.md
-damage = on
-death_knockdown = on
-respawn_delay_ms = 30000
-respawn_at_spawn = on
-respawn_point = -1097.667, 939.562, 6.481, 128.2
-respawn_point = 1041.044, 2082.492, 3.003, 272.4
+# Opt in to damage, a timer and destinations separately. See docs/sdk21/lives.md.
+damage = off
+death_knockdown = off
+respawn_at_spawn = off
+respawn_hospital_blips = off
 # With combat and damage on, set pvp_damage to off to show shots and block player-to-player hit reports.
 # pvp_damage = on
 fly = off
@@ -37,7 +35,7 @@ player_blips = on
 money = 5000
 
 # Resources: Lua 5.4, JavaScript and WebAssembly on the server; Lua on the client.
-# Optional names: character, life_log, pitwall, sdk_lab. See docs/sdk21/README.md.
+# Optional examples: life_log, sdk_lab. See docs/sdk21/README.md.
 resources = welcome
 
 # Admins: a player types /admin <password> in the chat. Give roles from your scripts for anything finer.

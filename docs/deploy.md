@@ -11,13 +11,15 @@ To check the configuration and start the scripts once without opening the game p
 Start the server with `start.cmd` or `./start.sh`. For Docker Compose, see the package README.
 In the console, `resources` lists loaded scripts and `perf` shows server load.
 
-## Upgrading to 0.1.4
+## Upgrading to 0.1.5
 
-The server uses network protocol 21. Updating the launcher on a player's PC does not update the server.
+Use Launcher 1.7.6 with this protocol 21 server. Updating the launcher on a player's PC does not update the server.
 
 1. Stop the server and back up your configuration, resources and data, including the ban list, `data/*.identity.key` and resource storage. Preserve the same working directory and config filename, or configure `identity_key` explicitly. A changed identity can prevent returning players from connecting or finding saved characters. See [transport and identity](sdk21/transport.md).
 2. Extract the [release](https://github.com/napalen0/brokestar-server-kit/releases/latest) for your OS into a separate directory. For a native installation, replace the executable, then copy over any new example resources you plan to use without overwriting local edits. For systemd, use the installed path shown below.
 3. Run the configuration check above with your existing configuration, then restart the server. Ask players to update through Brokestar Launcher before connecting.
+
+The 0.1.5 template starts only `welcome`. To migrate older configurations, review the `resources` list and remove entries for files that are no longer installed. Explicitly set `damage = off`, `death_knockdown = off` and `respawn_at_spawn = off` if you want the new template behaviour. Remove old `respawn_point` and `respawn_delay_ms` entries unless your mode needs them. Upgrading an executable does not edit your configuration.
 
 The first protocol 21 start creates a persistent identity in `data/` unless you configure an existing one. Keep this directory writable by the service account. To enable the new features, see [resource examples](sdk21/README.md) and [death and respawn](sdk21/lives.md).
 

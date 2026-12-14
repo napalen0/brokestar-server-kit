@@ -1,18 +1,19 @@
-# Brokestar server resources · Server Kit 0.1.4 · protocol 21
+# Brokestar server resources · Server Kit 0.1.5 · protocol 21
 
-Use the protocol 21 server and matching game client, agent and launcher. Start with a dedicated test database and a loopback address. See [hosting and upgrades](../deploy.md) and [Lua scripting](../scripting.md).
+Use Launcher 1.7.6 with its client and agent for this protocol 21 server. Start with a dedicated test database and a loopback address. See [hosting and upgrades](../deploy.md) and [Lua scripting](../scripting.md).
 
 | Guide | What to check |
 | --- | --- |
 | [Encrypted transport](transport.md) | Server identity, client trust and TCP/UDP configuration |
-| [HTML panels](panels.md) | Client Lua, file delivery and the Pitwall F7 example |
+| [HTML panels](panels.md) | Write a client Lua menu and deliver one HTML file |
+| [Appearance](appearance.md) | Build your own outfit selector, validate model limits and save a choice |
 | [Remote players](actors.md) | Movement, grapples, recovery and passenger entry |
-| [Player lives](lives.md) | Any death, with or without a knockdown timer, hospitals and Lua events |
+| [Player lives](lives.md) | Any death, with or without a knockdown timer, custom destinations and Lua events |
 | [Vehicles](vehicles.md) | Steering, cornering, aircraft, collisions and diagnostic traces |
 | [Trails and hit feedback](effects.md) | Cosmetic effects versus confirmed player damage |
 | [Map cover](cover.md) | Static meshes, map volumes and approximate vehicle cover |
 
-For the optional character studio, see [the character guide](../../resources/character/README.md). The server assigns persistent player numbers; keep the resource database and server identity together when migrating.
+Only `welcome` starts in the supplied configuration. `life_log` and `sdk_lab` are optional examples. The panel and appearance guides contain code to adapt in your own resource; there is no bundled UI, room or preset game mode.
 
 ## Try the SDK
 
@@ -53,7 +54,7 @@ The following synchronous calls are shared by JS and Wasm:
 | --- | --- |
 | Global | `log`, `hash` |
 | events | `emit`, `emit_client` |
-| players | `get`, `all`, `tell`, `allowed`, `teleport`, `set_model`, `set_dimension` |
+| players | `get`, `all`, `tell`, `allowed`, `teleport`, `set_model`, `set_appearance`, `get_appearance`, `appearance_limits`, `set_dimension` |
 | chat | `broadcast` |
 | storage | `get`, `set`, `delete` |
 | bags | `global`, `player`, `vehicle`, `set_global`, `set_player`, `set_vehicle` |
