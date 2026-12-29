@@ -83,7 +83,7 @@ as `es-MX` and `pt-BR` map to `es` and `pt`. Unknown languages map to `en`; olde
 omit the field. The field is additive: existing resources and clients work without changes.
 
 Use `players.tell` once per recipient for a localized announcement. `chat.broadcast` sends
-the same text to everyone. The bundled `welcome` resource includes all 17 translations.
+the same text to everyone. Create the resource yourself; the base server has no active resources.
 
 ```lua
 local notice = { en = "Race starts in 60 seconds", es = "La carrera empieza en 60 segundos" }
@@ -214,7 +214,7 @@ times a second at most) or use the player blips the core already moves.
 ## Example
 
 ```lua
--- Minimal example; see resources/welcome/server/main.lua for all languages.
+-- Minimal example; add the languages supported by your mode.
 local welcome = { en = "Welcome, %s!", es = "¡Bienvenido, %s!" }
 local online = { en = "%d online: %s", es = "En línea (%d): %s" }
 events.on("playerJoin", function(p)
@@ -234,11 +234,36 @@ Use `events.on_client(name, function(player, ...) ... end)` to receive client me
 
 Use `bags.set_global(key, value)`, `bags.set_player(id, key, value)` and `bags.set_vehicle(id, key, value)` for replicated state. Read it with `bags.global(key)`, `bags.player(id, key)` or `bags.vehicle(id, key)`. Use resource-specific key names. Never put secrets in replicated state.
 
+Global fields and ordinary `set_player` fields are public to all players, including late joiners. Vehicle fields follow the vehicle: clients receive them after the vehicle appears in a visible dimension, forget them when it leaves, and receive the current snapshot when it returns. These fields are not an inventory, ledger, or private messaging channel.
+
+Use the server method `bags.publish_player(subject, key, value, audience [, lifetime_ms])` for narrower delivery. It is also available to JS and Wasm guests. Audience is `"owner"` (the subject), `"visible"` (subject and compatible dimensions, respecting spectator invisibility, **not** distance), `"cabin"` (current occupants including the subject, only after seating), or a list of 1–64 online IDs, bound to those sessions. A list includes only those named. Server resources can still read fields. Recompute the list when membership changes; publishing the same value with a new audience revokes old recipients. Calling ordinary `set_player` with a value instead makes that field public again. Use `nil` to delete it for its current audience.
+
+```lua
+-- Server Lua: a gesture with a unique ID and a shared time anchor.
+local started = server.now()
+bags.publish_player(p.id, "demo:wave", {sequence, started, 1800}, "visible", 1800)
+bags.publish_player(p.id, "demo:offer", offerId, {p.id, peer.id}, 10000)
+bags.publish_player(p.id, "demo:station", station, "cabin")
+bags.publish_player(p.id, "demo:hint", "ready", "owner", 3000)
+```
+
+An optional lifetime of 1–600000 ms starts when the script publishes. The server removes the value on expiry even if a script timer stops. A snapshot can include an in-progress action: use its ID and remaining time; never replay a transaction. Disconnecting or leaving the relevant world or seat removes the client copy. A cabin field remains on the subject and will follow them to their next car until cleared or expired. Use a short lifetime or clear the field for car-specific actions. The console `bagstats` reports timed, expired and cabin fields.
+
+Server writes are asynchronous. Reads include your pending change. Use `bags.status_player(id, key, expected)`, `bags.status_vehicle(id, key, expected)` or `bags.status_global(key, expected)` from a later tick to compare the encoded value. `pending` means queued, `applied` means the server has that value (not a client delivery receipt), and `different` includes refusal, replacement and a missing value. A rejected write leaves the previous accepted value intact. Use Lua `nil` for deletion; zero is still a value. Retry only current, idempotent state with a delay and a bound on attempts. Never replay a payment or gesture on this basis.
+
+Community limits count UTF-8 key bytes plus encoded value bytes. A key is 1–64 bytes; the value is at most 32 KiB. Each player or vehicle has at most 64 public fields / 64 KiB, each server resource 3072 / 2 MiB, and the whole server 4096 / 4 MiB. Removing a field, disconnecting or destroying a vehicle releases its allocation. The `bagstats` console command reports active fields and bytes, quota refusals, cleanup and cumulative initial snapshot bytes (excluding frame overhead and vehicle controls).
+
 Keep private, persistent values in `storage.set(key, string)`; read with `storage.get(key)` and remove with `storage.delete(key)`. Use `storage.number(key)` for a stable per-resource number. See [storage limits and database setup](sdk21/README.md#resource-storage) and the [custom appearance example](sdk21/appearance.md).
 
 ## Vehicles and zones
 
 Use `vehicles.create{model=..., x=..., y=..., z=..., heading=0, dimension=0}` to reserve a vehicle ID. `vehicles.get(id)` and `vehicles.all()` return snapshots. Use `vehicles.destroy(id)` to request removal of a vehicle created by your resource.
+
+Optional server field `plate_prefix`: 1–6 uppercase ASCII letters or digits. Example:
+`local id = vehicles.create{model="burrito", x=x, y=y, z=z, plate_prefix="VAN"}`.
+`vehicles.status(id).plate` returns the assigned text (e.g. `VAN01`) or nil for an unnumbered resource vehicle.
+Suffixes are unique across current resource reservations in that series. A number follows the vehicle across
+driver and dimension changes, and can be reused after removal. Never use a plate for identity or access control.
 
 Each resource can define up to 256 active spheres. Membership uses the exact dimension and an inclusive radius. `zones.players(zoneId)` returns a list of player IDs, or nil if missing. Call `zones.remove(zoneId)` when done.
 

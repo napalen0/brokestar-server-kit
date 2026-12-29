@@ -1,6 +1,6 @@
-# Game transport (protocol 21)
+# Game transport (protocol 22)
 
-Both the agent and the game server must use protocol 21. Keep the game port
+Both the agent and the game server must use protocol 22. Keep the game port
 open for **both TCP and UDP**. The client does not retry a game connection in
 cleartext. Listing a server only proves that its discovery endpoint replied.
 

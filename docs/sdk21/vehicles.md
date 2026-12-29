@@ -1,4 +1,4 @@
-# Vehicle replication notes (protocol 21)
+# Vehicle replication notes (protocol 22)
 
 Brokestar does not run a second authoritative physics engine inside the client. The
 server owns the entity, seat reservations, visibility and validated damage; the

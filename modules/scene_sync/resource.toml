@@ -1,0 +1,4 @@
+name = "scene_sync"
+version = "1.0"
+description = "Stream server-owned NPC scenes to compatible clients"
+client = ["client/main.lua"]

@@ -1,4 +1,4 @@
-# Visual effects and hit feedback · protocol 21
+# Visual effects and hit feedback · protocol 22
 
 Use the built-in visual channel for nearby trails and bursts. A separate server event tells the reporting player when a hit actually changed another player's health. A visible effect alone never confirms damage.
 

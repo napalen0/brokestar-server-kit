@@ -1,4 +1,4 @@
-# Server cover checks · protocol 21
+# Server cover checks · protocol 22
 
 The server checks player hit reports against host-defined volumes, vehicle bodies and an optional static triangle mesh. You can combine them. The protocol is unchanged, and the server never sends the geometry to players.
 
