@@ -4,7 +4,7 @@
 name = My Brokestar Server
 gamemode = Freeroam
 description = Community server
-motd = Welcome!
+motd =
 port = 7788
 max_players = 64
 # Lower tick rates save CPU and bandwidth.
@@ -32,11 +32,11 @@ respawn_hospital_blips = off
 # pvp_damage = on
 fly = off
 player_blips = on
-money = 5000
+money = 0
 
 # Resources: Lua 5.4, JavaScript and WebAssembly on the server; Lua on the client.
 # Optional examples: life_log, sdk_lab. See docs/sdk21/README.md.
-resources = welcome
+resources =
 
 # Admins: a player types /admin <password> in the chat. Give roles from your scripts for anything finer.
 # admin_password =
