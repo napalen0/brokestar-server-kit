@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Вход на сервер</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;background:#0b141dbd;color:#eef6fa;font:18px "Segoe UI",sans-serif}main{width:min(440px,90vw);border:1px solid #ffffff20;background:#172028;border-radius:20px;padding:35px}h1{font-size:30px;margin:0 0 15px;overflow-wrap:anywhere}p{color:#c3d0db;line-height:1.45}button{border:none;background:#87ebd1;color:#122821;font:600 18px "Segoe UI";width:100%;padding:14px;border-radius:10px;cursor:pointer}button:disabled{opacity:.6}
+</style>
+<main><h1 id="name">Вход на сервер</h1><p id="status" role="status">Для входа нужен доступ от владельца сервера.</p><button>Войти</button></main>
+<script>
+const action=document.querySelector("button"), note=document.getElementById("status");
+Brokestar.on("entry:name",name=>document.getElementById("name").textContent=name);
+Brokestar.on("entry:status",()=>{action.disabled=false;note.textContent="Доступ пока не открыт. Обратись к администратору сервера."});
+action.onclick=()=>{action.disabled=true;note.textContent="Проверяем доступ…";Brokestar.send("entry:join","go");setTimeout(()=>{if(action.disabled){action.disabled=false;note.textContent="Сервер не ответил. Попробуй ещё раз."}},5000)};
+</script></html>

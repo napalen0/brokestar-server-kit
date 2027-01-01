@@ -1,0 +1,5 @@
+name = "entry"
+sdk = 1
+server = ["server.lua"]
+client = ["client.lua"]
+client_files = ["login.html"]

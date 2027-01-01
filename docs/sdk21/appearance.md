@@ -1,6 +1,6 @@
 # Build an appearance selector
 
-Server Kit 0.1.6 · protocol 22 · Launcher 1.8.0
+Server Kit 0.1.7 · protocol 22 · Launcher 1.9.0
 
 Use the server API to choose a model and outfit. Your resource owns the interface, permissions, prices and persistence. The kit does not open a menu on join. The example below is documentation: create these files yourself if you want to try it.
 

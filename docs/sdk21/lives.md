@@ -1,6 +1,6 @@
 # Death and respawn · protocol 22
 
-Server Kit 0.1.6 ships with damage, knockdown and automatic routing switched off. To enable environmental deaths with an immediate return in place, change these settings in `server.cfg`. Keep just one line for each setting. No script is required.
+Server Kit 0.1.7 ships with damage, knockdown and automatic routing switched off. To enable environmental deaths with an immediate return in place, change these settings in `server.cfg`. Keep just one line for each setting. No script is required.
 
 ```ini
 damage = on

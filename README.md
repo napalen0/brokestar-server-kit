@@ -9,7 +9,7 @@ Host a Brokestar multiplayer server on Windows or Linux x64. Write game modes in
 1. Download the Windows `.zip` or Linux `.tar.gz` release asset and extract it to a new directory. It starts an empty world: no game mode, jobs or shop. GitHub's automatic source archives contain the documentation, tools and examples only.
 2. Register your server in [Keymaster](https://redsuns.ru/dev/). Edit the extracted `server.cfg`: set `name`, paste the issued key into `server_key`, and keep that file private. The [example configuration](server.cfg.example) shows the available settings.
 3. Allow inbound TCP and UDP on the game port (`bind` in `server.cfg`; the supplied file listens on this PC only, `127.0.0.1:17794`) and outbound HTTPS to Keymaster. If hosting from home, forward both protocols to the host.
-4. Start the server using the commands below. In [Brokestar Launcher 1.8.0](https://github.com/napalen0/brokestar-launcher/releases/tag/v1.8.0), use **Direct connect** with `host:port`, for example `127.0.0.1:17794` on the same PC.
+4. Start the server using the commands below. In [Brokestar Launcher 1.9.0](https://github.com/napalen0/brokestar-launcher/releases/latest), use **Direct connect** with `host:port`, for example `127.0.0.1:17794` on the same PC.
 
 | Platform | Check configuration and scripts | Start |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ Create a directory under `resources/`, add a [resource manifest](resources/welco
 
 The launcher updates players' clients. Server administrators install the [server release](https://github.com/napalen0/brokestar-server-kit/releases/latest) separately. Back up your configuration, resources and data before replacing the executable. See the [upgrade and systemd guide](docs/deploy.md).
 
-Server 0.1.6 uses protocol 22 and needs [Launcher 1.8.0](https://github.com/napalen0/brokestar-launcher/releases/tag/v1.8.0). Players on Launcher 1.7.x cannot join it, and Launcher 1.8.0 cannot join a 0.1.5 server. Keep the server identity and resource database when upgrading, and review your settings: replacing the executable does not edit your configuration.
+Server 0.1.7 uses protocol 22. Use [Launcher 1.9.0](https://github.com/napalen0/brokestar-launcher/releases/latest) for the new SDK features.
 
 ## Community SDK
 

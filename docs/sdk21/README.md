@@ -1,4 +1,4 @@
-# Brokestar server resources · Server Kit 0.1.6 · protocol 22
+# Brokestar server resources · Server Kit 0.1.7 · protocol 22
 
 ## Серверный Lua SDK 1
 
@@ -64,6 +64,14 @@ end
 При удалении, изменении мира или потере условий проверка прерывает сцену.
 Анимация сама не лечит, не списывает деньги и не переносит предметы.
 
+Действия одного игрока: `A.play(id,"water")` запускает готовый предмет игры,
+`A.compose(name,spec)` описывает своё действие из анимаций и моделей игры, без
+изменения клиента. Требование в `resource.toml`: `solo_actions`. Подробно:
+[Действия игрока](actions.md).
+
+Для формы, наручников, телефона, переноски грузов и личных таймеров
+добавьте `presentation` в `requires`. См. [Состояние персонажа](presentation.md).
+
 `local ticket=platform.instances.move(ref,26,2500)` запрашивает переход игрока;
 nil означает отказ. В следующих тиках проверяйте `platform.instances.status(ticket)`:
 pending → arrived, либо stale, diverted, timeout. Таймаут в мс (100–30000).
@@ -97,6 +105,12 @@ pending → arrived, либо stale, diverted, timeout. Таймаут в мс (
 | [Remote players](actors.md) | Movement, grapples, recovery and passenger entry |
 | [Player lives](lives.md) | Any death, with or without a knockdown timer, custom destinations and Lua events |
 | [Vehicles](vehicles.md) | Steering, cornering, aircraft, collisions and diagnostic traces |
+| [Player actions](actions.md) | Your own animations and hand props from server Lua, or the game's own items |
+| [Player presentation](presentation.md) | Uniforms, restraints, phone, parcels, private timers and targeted effects |
+| [Player HUD](hud.md) | Personal objectives, GPS, contextual hints, character number and card balance |
+| [Inventory UI and names](player-ui.md) | Private inventory snapshots, quick slots, radial selection and per-viewer labels |
+| [Shared scenes and transport](shared-scenes.md) | Late viewers, counters, safes, alarms, rear seats and vehicle signals |
+| [Project entry](projects.md) | Server access and a project-owned HUD |
 | [Trails and hit feedback](effects.md) | Cosmetic effects versus confirmed player damage |
 | [Map cover](cover.md) | Static meshes, map volumes and approximate vehicle cover |
 | [Inventory](inventory.md) | Stack size, weight limits, transfers and item metadata |

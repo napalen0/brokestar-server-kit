@@ -23,7 +23,7 @@ Send changes only. Position is the server's world reference above the local surf
 
 Use a separate server-issued item identifier for pickup. Verify the session, dimension, distance, current offer, inventory and capacity on the server. Commit removal and granting atomically. Clear the visual on removal, dimension change and stream-out. An empty scene or an unavailable model must never grant ownership.
 
-The optional server event `city:itemRules` accepts one integer on Live77+ clients. Send it to the relevant player on join and resource readiness. Mode 0 retains host defaults, 1 suppresses independent story item transfers, and 2 also suppresses on-foot selection. Mode 2 needs a resource handler for slot selection; register `keys.bind("1", ...)` through `"6"` and check a server-issued binding revision. The in-vehicle controller remains separate. This client policy is not an authorization check.
+Use [platform.inventory.rules](player-ui.md) on join and resource readiness. Mode 0 retains host defaults, 1 suppresses independent story item transfers, and 2 also suppresses on-foot selection. For mode 2 register `keys.bind("1", ...)` through `"6"` and check the server-issued binding revision before using the item.
 
 ## Actors
 

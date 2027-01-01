@@ -8,14 +8,14 @@ from pathlib import Path
 import re
 import tempfile
 
-LIMIT = 256 * 1024
+LIMIT = 4 * 1024 * 1024
 IMAGES = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".gif": "gif",
           ".webp": "webp", ".avif": "avif"}
 
 
 def read(path):
     if not path.is_file() or path.stat().st_size > LIMIT:
-        raise ValueError(f"missing, not a file, or over 256 KiB: {path}")
+        raise ValueError(f"missing, not a file, or over 4 MiB: {path}")
     return path.read_bytes()
 
 
@@ -35,7 +35,7 @@ class Panel(HTMLParser):
     def put(self, text):
         self.output.extend(text.encode("utf-8"))
         if len(self.output) > LIMIT:
-            raise ValueError("bundle exceeds 256 KiB after embedding assets")
+            raise ValueError("bundle exceeds 4 MiB after embedding assets")
 
     def local(self, base, ref, extensions):
         if not ref or ref.startswith("/") or re.search(r'[:\\?#%\x00-\x1f]', ref):
@@ -66,7 +66,7 @@ class Panel(HTMLParser):
             image = self.image(base, ref)
             used += len(image)
             if used > LIMIT:
-                raise ValueError("CSS images exceed 256 KiB")
+                raise ValueError("CSS images exceed 4 MiB")
             return 'url("' + image + '")'
         output, count = re.subn(r"\burl\s*\(([^()]*)\)", inline, text, flags=re.I)
         if count != len(re.findall(r"\burl\s*\(", text, re.I)):
